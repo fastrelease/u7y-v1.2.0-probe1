@@ -1,0 +1,13 @@
+releasecommand: |-
+  mkdir -p dist
+  git archive \
+    --format=tar.gz \
+    --output "dist/source-${FASTRELEASER_TAG}.tar.gz" \
+    HEAD
+  gh release create \
+    "${FASTRELEASER_TAG}" \
+    "dist/source-${FASTRELEASER_TAG}.tar.gz" \
+    --verify-tag \
+    --draft \
+    --generate-notes \
+    --target "${FASTRELEASER_COMMIT}"

@@ -1,0 +1,34 @@
+name: Setup FastReleaser
+description: Download and install a versioned FastReleaser Linux binary.
+
+inputs:
+  version:
+    description: FastReleaser version tag to download.
+    default: v1.0.0
+    required: false
+  github-token:
+    description: GitHub token with release download access.
+    default: ${{ github.token }}
+    required: false
+
+runs:
+  using: composite
+  steps:
+    - name: Download FastReleaser
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+      run: |
+        mkdir -p /tmp/fastreleaser
+        gh release download "${{ inputs.version }}" \
+          --repo fastreleaser/fastreleaser \
+          --pattern fastreleaser_linux_amd64.tar.gz \
+          --dir /tmp/fastreleaser
+        tar -xzf /tmp/fastreleaser/fastreleaser_linux_amd64.tar.gz \
+          -C /tmp/fastreleaser
+        chmod +x /tmp/fastreleaser/fastreleaser
+        sudo mv /tmp/fastreleaser/fastreleaser /usr/local/bin/fastreleaser
+
+    - name: Check FastReleaser
+      shell: bash
+      run: fastreleaser --version

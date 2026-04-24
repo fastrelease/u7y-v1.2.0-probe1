@@ -1,0 +1,38 @@
+name: Run FastReleaser Update
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fastreleaser/**
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: fastreleaser-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fastreleaser-update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          ref: ${{ github.ref_name }}
+      - uses: ./.github/actions/setup-fastreleaser
+      - run: fastreleaser update
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Request upload
+        if: startsWith(github.ref_name, 'fastreleaser/')
+        run: |
+          tag="${GITHUB_REF_NAME#fastreleaser/}"
+          gh api "repos/${GITHUB_REPOSITORY}/dispatches" \
+            -f event_type=fastreleaser-upload \
+            -f client_payload[tag]="$tag"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
